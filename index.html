@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardova</title>
+<meta name="description" content="Cardova Connect: an NFC business card linked to a live digital profile. One tap. Infinite connections. Made in Accra, Ghana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout idea: a quiet black-and-gold editorial page; the card itself is the hero object, rendered in 3D,
+     and every section below answers one buyer question in the order they ask it. Single dark theme by design. */
+  :root {
+    --ink: #0b0a09;
+    --panel: #141210;
+    --line: #2a251f;
+    --paper: #f3ede2;
+    --dim: #a2988a;
+    --gold: #c9a24b;
+    --gold-hi: #e8cd8e;
+    --font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+    --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+    --step-1: 1.2rem;
+    --step-2: 1.6rem;
+    --step-3: clamp(2rem, 4vw, 3rem);
+    --step-4: clamp(2.7rem, 6.6vw, 5.4rem);
+    --gutter: clamp(16px, 4vw, 48px);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font-body); font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+  ::selection { background: var(--gold); color: var(--ink); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; }
+  .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 0 var(--gutter); }
+  .eyebrow { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+  .gold { color: var(--gold-hi); }
+
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--ink) 84%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+  .wordmark { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.28em; text-decoration: none; }
+  .wordmark span { color: var(--gold); }
+  .nav ul { display: flex; gap: clamp(14px, 2.6vw, 30px); list-style: none; margin: 0; padding: 0; }
+  .nav ul a { font-size: 0.85rem; color: var(--dim); text-decoration: none; transition: color .15s ease; }
+  .nav ul a:hover { color: var(--paper); }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; font: 600 0.88rem var(--font-body); text-decoration: none; padding: 13px 22px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--paper); cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+  .btn:hover { border-color: var(--gold); }
+  .btn.solid { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .btn.solid:hover { background: var(--gold-hi); border-color: var(--gold-hi); }
+  .btn.small { padding: 9px 16px; font-size: 0.8rem; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-block: clamp(48px, 7vw, 88px) clamp(48px, 6vw, 72px); }
+  .hero h1 { font-size: var(--step-4); line-height: 1.0; letter-spacing: -0.01em; margin-top: 20px; }
+  .hero h1 em { color: var(--gold-hi); }
+  .hero .lede { color: var(--dim); font-size: 1.08rem; max-width: 33rem; margin: 24px 0 0; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .specs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.82rem; }
+  .specs b { color: var(--paper); font-weight: 600; }
+
+  .stage { position: relative; margin: 0; }
+  .stage-frame { position: relative; aspect-ratio: 5 / 4; width: 100%; border-radius: 4px; overflow: hidden; cursor: grab; touch-action: pan-y;
+    background: radial-gradient(70% 60% at 50% 45%, rgba(201,162,75,0.16), transparent 70%), radial-gradient(120% 90% at 50% 100%, #1a1612, var(--ink) 70%); }
+  .stage-frame:active { cursor: grabbing; }
+  .stage-frame canvas { display: block; width: 100%; height: 100%; }
+  .stage-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; color: var(--dim); font-size: 0.8rem; flex-wrap: wrap; }
+
+  /* Sections */
+  section { padding-block: clamp(64px, 9vw, 112px); border-top: 1px solid var(--line); }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 56px; align-items: end; margin-bottom: 48px; }
+  .head h2 { font-size: var(--step-3); line-height: 1.08; margin-top: 14px; }
+  .head p { color: var(--dim); margin: 0; max-width: 36rem; }
+
+  /* Compare table */
+  .compare { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .compare th, .compare td { text-align: left; padding: 18px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .compare thead th { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; color: var(--dim); }
+  .compare thead th:last-child { color: var(--gold); }
+  .compare tbody th { font-weight: 500; color: var(--paper); width: 26%; }
+  .compare td { color: var(--dim); }
+  .compare td.yes { color: var(--paper); }
+  .compare td.yes::before { content: "◆"; color: var(--gold); font-size: 0.6rem; margin-right: 10px; vertical-align: 2px; }
+  .table-scroll { overflow-x: auto; }
+
+  /* Steps */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; counter-reset: s; border-top: 1px solid var(--gold); }
+  .steps li { padding: 22px 20px 0 0; counter-increment: s; }
+  .steps li::before { content: counter(s, decimal-leading-zero); display: block; font-family: var(--font-display); font-size: 2rem; color: var(--gold-hi); line-height: 1; }
+  .steps h3 { font-family: var(--font-body); font-weight: 600; font-size: 1rem; margin-top: 16px; }
+  .steps p { color: var(--dim); font-size: 0.92rem; margin: 6px 0 0; }
+
+  /* Profile */
+  .profile { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .phone { justify-self: center; width: min(310px, 100%); border: 1px solid var(--line); border-radius: 34px; padding: 12px; background: #0f0d0b; box-shadow: 0 30px 80px -30px rgba(201,162,75,0.25); }
+  .screen { border-radius: 24px; background: linear-gradient(180deg, #1b1814, #100e0c); padding: 28px 20px 22px; text-align: center; }
+  .avatar { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; font-family: var(--font-display); font-size: 1.8rem; color: var(--gold-hi); background: #221d17; }
+  .screen h3 { font-size: 1.35rem; margin-top: 14px; }
+  .screen .role { color: var(--gold); font-size: 0.8rem; margin-top: 2px; }
+  .screen .bio { color: var(--dim); font-size: 0.8rem; margin: 10px 0 0; }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .actions span { border: 1px solid var(--line); border-radius: 12px; padding: 9px 2px; font-size: 0.68rem; color: var(--paper); }
+  .save { margin-top: 12px; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 600; font-size: 0.82rem; padding: 10px; }
+  .work-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
+  .work-strip i { aspect-ratio: 1; border-radius: 8px; background: linear-gradient(135deg, #2a231b, #17130f); border: 1px solid var(--line); }
+  .work-strip i:nth-child(2) { background: linear-gradient(135deg, #3a2f1c, #1a150f); }
+  .sample { color: var(--dim); font-size: 0.75rem; text-align: center; margin-top: 12px; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; }
+  .field h3 { font-family: var(--font-body); font-weight: 600; font-size: 1rem; padding-top: 14px; border-top: 1px solid var(--line); }
+  .field p { color: var(--dim); font-size: 0.93rem; margin: 6px 0 0; }
+
+  /* Packages */
+  .packages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .pkg { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 30px 28px; display: flex; flex-direction: column; }
+  .pkg.pick { border-color: var(--gold); background: linear-gradient(180deg, rgba(201,162,75,0.08), transparent 40%), var(--panel); }
+  .pkg .tag { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); min-height: 1.2em; }
+  .pkg.pick .tag { color: var(--gold); }
+  .pkg h3 { font-size: var(--step-2); margin-top: 10px; }
+  .price { font-family: var(--font-display); font-size: 2.6rem; color: var(--gold-hi); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .price small { font-family: var(--font-body); font-size: 0.8rem; color: var(--dim); margin-left: 6px; }
+  .pkg .material { color: var(--dim); font-size: 0.88rem; margin: 2px 0 0; }
+  .pkg ul { list-style: none; margin: 22px 0 28px; padding: 0; display: grid; gap: 10px; font-size: 0.93rem; flex: 1; }
+  .pkg li { padding-left: 20px; position: relative; color: var(--paper); }
+  .pkg li::before { content: "◆"; position: absolute; left: 0; top: 2px; color: var(--gold); font-size: 0.55rem; }
+  .note { color: var(--dim); font-size: 0.85rem; margin-top: 22px; max-width: 52rem; }
+
+  /* Teams + Dine */
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: clamp(24px, 3.5vw, 40px); }
+  .panel h3 { font-size: var(--step-2); margin-top: 12px; }
+  .panel p { color: var(--dim); margin: 12px 0 0; }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 24px; }
+  .tiers div { border: 1px solid var(--line); border-radius: 4px; padding: 14px 8px; text-align: center; }
+  .tiers b { display: block; font-family: var(--font-display); font-size: 1.7rem; font-weight: 400; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+  .tiers span { font-size: 0.72rem; color: var(--dim); }
+  .flow { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .flow li { font-size: 0.78rem; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--paper); }
+  .flow li:not(:last-child)::after { content: " →"; color: var(--gold); }
+  .pay { color: var(--dim); font-size: 0.85rem; margin-top: 18px; }
+  .pay b { color: var(--paper); font-weight: 500; }
+
+  /* Contact */
+  .closing { text-align: center; }
+  .closing h2 { font-size: var(--step-4); line-height: 1.02; margin-top: 16px; }
+  .closing p { color: var(--dim); max-width: 34rem; margin: 20px auto 0; }
+  .closing .cta { justify-content: center; }
+  .contact-line { margin-top: 18px; color: var(--dim); font-size: 0.88rem; }
+  .contact-line span { color: var(--paper); }
+  .status { min-height: 1.4em; color: var(--gold-hi); font-size: 0.85rem; margin-top: 6px; }
+
+  footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--dim); font-size: 0.82rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .hero, .profile, .head { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+    .packages { grid-template-columns: 1fr; max-width: 520px; }
+    .split { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .nav ul { display: none; }
+    .fields { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .tiers { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="wordmark" href="#top">CARD<span>OVA</span></a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#profile">Your profile</a></li>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#teams">For teams</a></li>
+      </ul>
+    </nav>
+    <a class="btn solid small" href="#packages">Order a card</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">Cardova Connect · Accra, Ghana</p>
+      <h1>One tap.<br><em>Infinite</em> connections.</h1>
+      <p class="lede">A premium NFC business card linked to a live digital profile. Tap it on a phone or scan its QR code, and your contact details, portfolio and socials open instantly. Change your details any time without reprinting.</p>
+      <div class="cta">
+        <a class="btn solid" href="#packages">See packages from GH₵100</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+      <div class="specs">
+        <span><b>NFC + QR</b> on every card</span>
+        <span><b>No app</b> needed to receive</span>
+        <span><b>85.6 × 54 mm</b> standard size</span>
+      </div>
+    </div>
+
+    <figure class="stage">
+      <div class="stage-frame" id="stage" tabindex="0" role="img" aria-label="A matte black Cardova card with gold foil lettering, turning slowly. Gold rings pulse from it to show an NFC tap. Drag to rotate; press Enter to flip it.">
+      </div>
+      <figcaption class="stage-bar">
+        <span>Signature card · sample details · drag to rotate</span>
+        <button class="btn small" id="flip" type="button">Flip card</button>
+      </figcaption>
+    </figure>
+  </div>
+
+  <section id="why">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow">Why switch</p>
+          <h2>Paper cards stop working the day your details change.</h2>
+        </div>
+        <p>A Cardova card holds a link, not your details. Your profile lives online, so the card in someone's wallet always opens your latest number, role and work.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th scope="col">When this happens</th><th scope="col">Paper card</th><th scope="col">Cardova</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Your number or role changes</th><td>Reprint the whole batch</td><td class="yes">Edit your profile once; every card updates</td></tr>
+            <tr><th scope="row">You want to show your work</th><td>Two sides of print, at most</td><td class="yes">Portfolio, website and social links on one page</td></tr>
+            <tr><th scope="row">Someone saves your contact</th><td>They type it in by hand</td><td class="yes">One tap on Save Contact adds you to their phone</td></tr>
+            <tr><th scope="row">Their phone has no NFC</th><td>Not applicable</td><td class="yes">The QR code on the card opens the same profile</td></tr>
+            <tr><th scope="row">You lose your card</th><td>Order a new batch</td><td class="yes">A replacement card points to the same profile</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2>From order to first tap.</h2>
+        </div>
+        <p>We set up your profile, program your card and test it before it reaches you. The person you meet only needs their phone's camera or NFC reader.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Choose a package</h3><p>Essential, Signature or a metal Prestige card.</p></li>
+        <li><h3>Build your profile</h3><p>Add your details, photo, socials and portfolio.</p></li>
+        <li><h3>We program and print</h3><p>Your profile link goes on the NFC chip and the QR code.</p></li>
+        <li><h3>Tap or scan</h3><p>Hold the card to a phone, or let them scan the QR.</p></li>
+        <li><h3>Update any time</h3><p>Edit from your dashboard. The card never changes.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="profile">
+    <div class="wrap profile">
+      <div>
+        <div class="phone" aria-label="Example of a Cardova profile on a phone">
+          <div class="screen">
+            <div class="avatar" aria-hidden="true">A</div>
+            <h3>Ama Owusu</h3>
+            <p class="role">Creative Director · Osu Studio</p>
+            <p class="bio">Brand identity and packaging for food and fashion labels across West Africa.</p>
+            <div class="actions"><span>Call</span><span>WhatsApp</span><span>Email</span><span>Website</span></div>
+            <div class="save">Save Contact</div>
+            <div class="work-strip" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <p class="sample">Sample profile for illustration</p>
+      </div>
+      <div>
+        <p class="eyebrow">Your profile</p>
+        <h2 style="font-size: var(--step-3); line-height: 1.08; margin-top: 14px;">Everything a paper card can't hold.</h2>
+        <div class="fields" style="margin-top: 36px;">
+          <div class="field"><h3>Contact buttons</h3><p>Call, WhatsApp, email and website, each one tap away.</p></div>
+          <div class="field"><h3>Save Contact</h3><p>Downloads a vCard that iPhone and Android add straight to Contacts.</p></div>
+          <div class="field"><h3>Portfolio</h3><p>Show projects, case studies or products with images and links.</p></div>
+          <div class="field"><h3>Social links</h3><p>Instagram, LinkedIn, TikTok, X, GitHub and more.</p></div>
+          <div class="field"><h3>You choose what's public</h3><p>Hide any field, such as your phone number, without deleting it.</p></div>
+          <div class="field"><h3>Your own QR code</h3><p>Download it for flyers, email signatures and shop counters.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="packages">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow">Packages</p>
+          <h2>Pay once for the card. The profile comes with it.</h2>
+        </div>
+        <p>Every package includes your digital profile, a QR code and the Save Contact button.</p>
+      </div>
+      <div class="packages">
+        <article class="pkg">
+          <p class="tag">Start here</p>
+          <h3>Essential</h3>
+          <p class="price">GH₵100<small>one-off</small></p>
+          <p class="material">Standard NFC card</p>
+          <ul>
+            <li>Personalized digital profile</li>
+            <li>QR code on the card</li>
+            <li>Save Contact button</li>
+            <li>Phone, email and WhatsApp buttons</li>
+          </ul>
+          <a class="btn" href="https://wa.me/233205448507?text=Hi%20Cardova%2C%20I%27d%20like%20to%20order%20the%20Essential%20card." target="_blank" rel="noreferrer">Order Essential on WhatsApp</a>
+        </article>
+        <article class="pkg pick">
+          <p class="tag">Most chosen</p>
+          <h3>Signature</h3>
+          <p class="price">GH₵150<small>one-off</small></p>
+          <p class="material">Premium black-and-gold card</p>
+          <ul>
+            <li>Everything in Essential</li>
+            <li>Premium card design</li>
+            <li>More profile customization</li>
+            <li>Social media links</li>
+          </ul>
+          <a class="btn solid" href="https://wa.me/233205448507?text=Hi%20Cardova%2C%20I%27d%20like%20to%20order%20the%20Signature%20card." target="_blank" rel="noreferrer">Order Signature on WhatsApp</a>
+        </article>
+        <article class="pkg">
+          <p class="tag">Statement piece</p>
+          <h3>Prestige</h3>
+          <p class="price">GH₵250<small>one-off</small></p>
+          <p class="material">Metal card, engraved</p>
+          <ul>
+            <li>Premium metal card</li>
+            <li>Custom engraving or printing</li>
+            <li>Premium digital profile</li>
+            <li>NFC and QR sharing</li>
+          </ul>
+          <a class="btn" href="https://wa.me/233205448507?text=Hi%20Cardova%2C%20I%27d%20like%20to%20order%20the%20Prestige%20card." target="_blank" rel="noreferrer">Order Prestige on WhatsApp</a>
+        </article>
+      </div>
+      <p class="note">Introductory launch prices. Prestige cards use an NFC chip built for metal, so the tap works as reliably as on a plastic card.</p>
+    </div>
+  </section>
+
+  <section id="teams">
+    <div class="wrap split">
+      <div class="panel">
+        <p class="eyebrow">For teams</p>
+        <h3>Cards for your whole company.</h3>
+        <p>Order matching cards for your staff with your brand on them. Each person gets their own profile, and you replace a card, not a box of paper, when someone joins or changes role.</p>
+        <div class="tiers" aria-label="Bulk order sizes">
+          <div><b>10</b><span>cards</span></div>
+          <div><b>25</b><span>cards</span></div>
+          <div><b>50</b><span>cards</span></div>
+          <div><b>100+</b><span>cards</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <p class="eyebrow">Coming next · Cardova Dine</p>
+        <h3>Scan the table. Order. Pay.</h3>
+        <p>QR ordering for restaurants and cafés. Guests order from their phones, orders go straight to the kitchen screen, and the bill updates live at the table.</p>
+        <ol class="flow" aria-label="Order statuses">
+          <li>Submitted</li><li>Accepted</li><li>Preparing</li><li>Ready</li><li>Served</li>
+        </ol>
+        <p class="pay">Planned payments: <b>MTN Mobile Money, Telecel Cash, AT Money, Visa and Mastercard.</b> Restaurant pilots open soon.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="order">
+    <div class="wrap closing">
+      <p class="eyebrow">Get your card</p>
+      <h2>Make the first tap <em class="gold">count.</em></h2>
+      <p>We're taking our first orders in Accra. Message us on WhatsApp with your package and we'll set up your profile with you.</p>
+      <div class="cta">
+        <a class="btn solid" href="https://wa.me/233205448507?text=Hi%20Cardova%2C%20I%27d%20like%20to%20order%20a%20card." target="_blank" rel="noreferrer">Order on WhatsApp</a>
+        <a class="btn" href="mailto:braimahstanley0@gmail.com?subject=Cardova%20card%20order">Email instead</a>
+      </div>
+      <p class="contact-line">WhatsApp <span>020 544 8507</span> · Email <span>braimahstanley0@gmail.com</span></p>
+      <button class="btn small" id="copy" type="button" style="margin-top: 12px;">Copy WhatsApp number</button>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Cardova · Accra, Ghana</span>
+    <span>Connect people. Digitize businesses. Simplify experiences.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById("copy"), status = document.getElementById("status");
+  btn.addEventListener("click", function () {
+    if (!navigator.clipboard) { status.textContent = "Copy isn't available here. The number is 020 544 8507."; return; }
+    navigator.clipboard.writeText("+233205448507").then(function () { status.textContent = "WhatsApp number copied."; })
+      .catch(function () { status.textContent = "Copy was blocked. The number is 020 544 8507."; });
+  });
+})();
+
+(function () {
+  if (typeof THREE === "undefined") return;
+  var host = document.getElementById("stage");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
+  renderer.physicallyCorrectLights = true;
+  host.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(30, 1.25, 0.1, 100);
+
+  // ---- Procedural studio for PBR reflections ----
+  var pmrem = new THREE.PMREMGenerator(renderer);
+  var studio = new THREE.Scene();
+  studio.add(new THREE.Mesh(new THREE.BoxGeometry(24, 24, 24), new THREE.MeshBasicMaterial({ color: 0x0c0a08, side: THREE.BackSide })));
+  function softbox(w, h, color, k, p) {
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(p[0], p[1], p[2]); m.lookAt(0, 0, 0); studio.add(m);
+  }
+  softbox(10, 2.2, 0xffffff, 7, [0, 7, 6]);      // long overhead strip: sweeps across the card face
+  softbox(2.5, 8, 0xffe2b0, 4, [-9, 1, 3]);      // warm left panel
+  softbox(2.5, 8, 0xffffff, 2.5, [9, 0, 2]);     // cool right panel
+  softbox(8, 2, 0xc9a24b, 1.6, [0, -7, 3]);      // gold floor bounce
+  scene.environment = pmrem.fromScene(studio, 0.035).texture;
+
+  var key = new THREE.DirectionalLight(0xfff4e0, 2.4); key.position.set(2, 4, 5); scene.add(key);
+  var warm = new THREE.PointLight(0xe8cd8e, 18, 15, 2); warm.position.set(-3, 1.5, 3); scene.add(warm);
+
+  // ---- Card geometry: ISO/IEC 7810 ID-1 (85.6 x 54 mm, r 3.18 mm) ----
+  var W = 3.4, H = W * 54 / 85.6, T = 0.05, R = W * 3.18 / 85.6;
+  function roundedShape(w, h, r) {
+    var s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+  var bodyGeo = new THREE.ExtrudeGeometry(roundedShape(W, H, R), { depth: T, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 12 });
+  bodyGeo.translate(0, 0, -T / 2);
+  var body = new THREE.Mesh(bodyGeo, new THREE.MeshPhysicalMaterial({ color: 0x0e0d0c, metalness: 0.55, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
+
+  // ---- Procedural face textures: color + ORM (G = roughness, B = metalness) ----
+  var TW = 1024, TH = Math.round(TW * H / W), TR = TW * R / W;
+  function makeCanvas() { var c = document.createElement("canvas"); c.width = TW; c.height = TH; return c; }
+  function clipCard(ctx) {
+    ctx.beginPath(); ctx.moveTo(TR, 0); ctx.arcTo(TW, 0, TW, TH, TR); ctx.arcTo(TW, TH, 0, TH, TR); ctx.arcTo(0, TH, 0, 0, TR); ctx.arcTo(0, 0, TW, 0, TR); ctx.closePath(); ctx.clip();
+  }
+  var displayFont = '"Bodoni Moda", Didot, Georgia, serif', bodyFont = 'Manrope, "Segoe UI", sans-serif';
+
+  // draw(ctx, ink, base): ink = colour for foil, base = background colour
+  function drawFront(ctx, ink, base, grain) {
+    ctx.save(); clipCard(ctx);
+    ctx.fillStyle = base; ctx.fillRect(0, 0, TW, TH);
+    if (grain) { // fine matte grain in the roughness map
+      for (var i = 0; i < 9000; i++) { ctx.fillStyle = "rgba(0," + (180 + Math.random() * 60 | 0) + ",0,0.5)"; ctx.fillRect(Math.random() * TW, Math.random() * TH, 2, 2); }
+    }
+    ctx.fillStyle = ink; ctx.strokeStyle = ink;
+    ctx.font = "500 58px " + displayFont; ctx.textBaseline = "alphabetic";
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "14px";
+    ctx.fillText("CARDOVA", 70, 120);
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
+    // contactless mark
+    ctx.lineWidth = 7; ctx.lineCap = "round";
+    for (var k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(TW - 150, 96, 16 + k * 18, -0.75, 0.75); ctx.stroke(); }
+    // hairline
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(70, TH - 168); ctx.lineTo(260, TH - 168); ctx.stroke();
+    ctx.font = "400 64px " + displayFont; ctx.fillText("Ama Owusu", 70, TH - 96);
+    ctx.font = "600 26px " + bodyFont; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "5px";
+    ctx.fillText("CREATIVE DIRECTOR", 72, TH - 52);
+    ctx.restore();
+  }
+  function qrPattern(ctx, x, y, size, ink) {
+    var n = 29, c = size / n, seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function finder(fx, fy) {
+      ctx.fillRect(x + fx * c, y + fy * c, 7 * c, 7 * c);
+      ctx.clearRect(x + (fx + 1) * c, y + (fy + 1) * c, 5 * c, 5 * c);
+      ctx.fillRect(x + (fx + 2) * c, y + (fy + 2) * c, 3 * c, 3 * c);
+    }
+    ctx.fillStyle = ink;
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
+      var inFinder = (i < 8 && j < 8) || (i > n - 9 && j < 8) || (i < 8 && j > n - 9);
+      if (!inFinder && rnd() > 0.52) ctx.fillRect(x + i * c, y + j * c, c + 0.5, c + 0.5);
+    }
+    finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+  }
+  function drawBack(ctx, ink, base, grain) {
+    ctx.save(); clipCard(ctx);
+    ctx.fillStyle = base; ctx.fillRect(0, 0, TW, TH);
+    if (grain) { for (var i = 0; i < 9000; i++) { ctx.fillStyle = "rgba(0," + (180 + Math.random() * 60 | 0) + ",0,0.5)"; ctx.fillRect(Math.random() * TW, Math.random() * TH, 2, 2); } }
+    var q = 300, qx = TW - q - 90, qy = (TH - q) / 2;
+    // QR is cut out of a foil square so the finder holes show the card base
+    var tmp = document.createElement("canvas"); tmp.width = q; tmp.height = q;
+    qrPattern(tmp.getContext("2d"), 0, 0, q, ink);
+    ctx.drawImage(tmp, qx, qy);
+    ctx.fillStyle = ink;
+    ctx.font = "400 72px " + displayFont; ctx.fillText("Tap or scan", 80, TH / 2 - 10);
+    ctx.font = "600 26px " + bodyFont; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "5px";
+    ctx.fillText("TO CONNECT WITH AMA", 82, TH / 2 + 48);
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "12px";
+    ctx.font = "500 30px " + displayFont; ctx.fillText("CARDOVA", 82, TH - 70);
+    ctx.restore();
+  }
+  function faceMaterial(drawFn) {
+    var col = makeCanvas(), orm = makeCanvas();
+    drawFn(col.getContext("2d"), "#e2c27d", "#121110", false);
+    drawFn(orm.getContext("2d"), "rgb(0,64,255)", "rgb(0,200,0)", true);
+    var map = new THREE.CanvasTexture(col); map.encoding = THREE.sRGBEncoding; map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    var ormTex = new THREE.CanvasTexture(orm); ormTex.anisotropy = map.anisotropy;
+    return new THREE.MeshPhysicalMaterial({ map: map, roughnessMap: ormTex, metalnessMap: ormTex, roughness: 1, metalness: 1, transparent: true, alphaTest: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 });
+  }
+  var front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), null);
+  var back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), null);
+  front.position.z = T / 2 + 0.0075;
+  back.position.z = -T / 2 - 0.0075; back.rotation.y = Math.PI;
+  function buildFaces() { front.material = faceMaterial(drawFront); back.material = faceMaterial(drawBack); render(); }
+
+  var card = new THREE.Group(); card.add(body, front, back);
+  var pivot = new THREE.Group(); pivot.add(card); scene.add(pivot);
+
+  // ---- NFC pulse rings ----
+  var rings = [];
+  for (var i = 0; i < 3; i++) {
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.97, 1, 96), new THREE.MeshBasicMaterial({ color: 0xe8cd8e, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    ring.position.set(W / 2 - 0.5, H / 2 - 0.33, T / 2 + 0.02);
+    card.add(ring); rings.push(ring);
+  }
+
+  // ---- Soft contact shadow ----
+  var sc = document.createElement("canvas"); sc.width = sc.height = 256;
+  var sg = sc.getContext("2d"), grd = sg.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grd.addColorStop(0, "rgba(0,0,0,0.65)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+  sg.fillStyle = grd; sg.fillRect(0, 0, 256, 256);
+  var shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.75; scene.add(shadow);
+
+  // ---- Framing: fit the card's bounding sphere at any aspect ----
+  var FIT = 1.85;
+  function resize() {
+    var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    var vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    var d = FIT / Math.sin(Math.min(vf, hf) / 2);
+    camera.position.set(0, 0.35, d); camera.lookAt(0, -0.1, 0); camera.updateProjectionMatrix();
+    render();
+  }
+
+  // ---- Interaction: drag to rotate, button / Enter to flip ----
+  var rotY = -0.35, rotX = -0.12, targetY = -0.35, velY = 0, dragging = false, lastX = 0, lastY = 0, idle = 0;
+  host.addEventListener("pointerdown", function (e) { dragging = true; lastX = e.clientX; lastY = e.clientY; if (host.setPointerCapture) host.setPointerCapture(e.pointerId); });
+  host.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+    velY = dx * 0.008; rotY += velY; targetY = rotY; rotX = Math.max(-0.6, Math.min(0.6, rotX + dy * 0.005)); idle = 0;
+    if (reduce) render();
+  });
+  function endDrag() { dragging = false; }
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { host.addEventListener(ev, endDrag); });
+  function flip() { var k = Math.round((targetY + 0.35) / Math.PI); targetY = -0.35 + (k + 1) * Math.PI; idle = 0; if (reduce) { rotY = targetY; render(); } }
+  document.getElementById("flip").addEventListener("click", flip);
+  host.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+
+  function render() { pivot.rotation.y = rotY; pivot.rotation.x = rotX; renderer.render(scene, camera); }
+
+  buildFaces();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
+  window.addEventListener("resize", resize);
+  resize();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildFaces); // redraw once web fonts arrive
+
+  if (reduce) return;
+  var visible = true;
+  if (window.IntersectionObserver) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(host);
+  var clock = new THREE.Clock(), t = 0;
+  (function tick() {
+    requestAnimationFrame(tick);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (!visible || document.hidden) return;
+    t += dt; idle += dt;
+    if (!dragging) {
+      if (Math.abs(velY) > 0.0005) { rotY += velY; targetY = rotY; velY *= 0.93; }
+      else {
+        var sway = idle > 1.5 ? Math.sin(t * 0.5) * 0.28 : 0; // gentle showcase sway when untouched
+        rotY += (targetY + sway - rotY) * 0.06;
+      }
+      rotX += (-0.12 - rotX) * 0.03;
+    }
+    card.position.y = Math.sin(t * 1.1) * 0.05;
+    shadow.material.opacity = 0.85 - card.position.y * 2;
+    for (var i = 0; i < rings.length; i++) {
+      var p = ((t / 2.4) + i / rings.length) % 1;
+      var s = 0.12 + p * 0.95;
+      rings[i].scale.set(s, s, s);
+      rings[i].material.opacity = Math.pow(1 - p, 2) * 0.75;
+    }
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
