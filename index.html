@@ -70,7 +70,7 @@
   .stage-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; color: var(--dim); font-size: 0.8rem; flex-wrap: wrap; }
 
   /* Sections */
-  section { padding-block: clamp(64px, 9vw, 112px); border-top: 1px solid var(--line); }
+  section { padding-block: clamp(64px, 9vw, 112px); border-top: 1px solid var(--line); scroll-margin-top: 64px; }
   .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 56px; align-items: end; margin-bottom: 48px; }
   .head h2 { font-size: var(--step-3); line-height: 1.08; margin-top: 14px; }
   .head p { color: var(--dim); margin: 0; max-width: 36rem; }
@@ -92,6 +92,11 @@
   .steps li::before { content: counter(s, decimal-leading-zero); display: block; font-family: var(--font-display); font-size: 2rem; color: var(--gold-hi); line-height: 1; }
   .steps h3 { font-family: var(--font-body); font-weight: 600; font-size: 1rem; margin-top: 16px; }
   .steps p { color: var(--dim); font-size: 0.92rem; margin: 6px 0 0; }
+
+  /* Video */
+  .film { margin: 0; }
+  .film video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 4px; background: #000; }
+  .film figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; color: var(--dim); font-size: 0.82rem; }
 
   /* Profile */
   .profile { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
@@ -180,6 +185,7 @@
     <nav aria-label="Sections">
       <ul>
         <li><a href="#how">How it works</a></li>
+        <li><a href="#watch">Watch</a></li>
         <li><a href="#profile">Your profile</a></li>
         <li><a href="#packages">Packages</a></li>
         <li><a href="#teams">For teams</a></li>
@@ -256,6 +262,24 @@
         <li><h3>Tap or scan</h3><p>Hold the card to a phone, or let them scan the QR.</p></li>
         <li><h3>Update any time</h3><p>Edit from your dashboard. The card never changes.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <section id="watch">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow">Watch</p>
+          <h2>See it work in 30 seconds.</h2>
+        </div>
+        <p>Tap, open the profile, save the contact, scan the QR code, and update your details from the dashboard.</p>
+      </div>
+      <figure class="film">
+        <video controls playsinline preload="metadata" poster="video-poster.jpg" aria-label="Cardova: how the card works">
+          <source src="cardova-how-it-works.mp4" type="video/mp4">
+        </video>
+        <figcaption><span>How the Cardova card works · 0:32</span><span>Music on: turn your sound up</span></figcaption>
+      </figure>
     </div>
   </section>
 
