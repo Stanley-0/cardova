@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cardova</title>
 <meta name="description" content="Cardova Connect: an NFC business card linked to a live digital profile. One tap. Infinite connections. Made in Accra, Ghana.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23090909%22/%3E%3Cg fill=%22%23d5b878%22 transform=%22translate%288.6 8.5%29 scale%280.5%29%22%3E%3Cpath d=%22M77 22 50 6 12 28v44l38 22 27-16-12-7-15 9-26-15V35l26-15 15 9Z%22/%3E%3Cpath d=%22M80 36 94 50 80 64 66 50Z%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
@@ -41,8 +42,7 @@
 
   header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--ink) 84%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
-  .wordmark { font-family: var(--font-display); font-size: 1.25rem; letter-spacing: 0.28em; text-decoration: none; }
-  .wordmark span { color: var(--gold); }
+  .wordmark { display: inline-flex; text-decoration: none; }
   .nav ul { display: flex; gap: clamp(14px, 2.6vw, 30px); list-style: none; margin: 0; padding: 0; }
   .nav ul a { font-size: 0.85rem; color: var(--dim); text-decoration: none; transition: color .15s ease; }
   .nav ul a:hover { color: var(--paper); }
@@ -176,7 +176,7 @@
 
 <header>
   <div class="wrap nav">
-    <a class="wordmark" href="#top">CARD<span>OVA</span></a>
+    <a class="wordmark" href="#top" aria-label="Cardova home"><span class="cv-logo" style="display:inline-flex;align-items:center;gap:5.8px"><svg viewBox="10 4 86 92" width="25.6" height="27.4" aria-hidden="true" style="display:block"><g fill="#d5b878"><path d="M77 22 50 6 12 28v44l38 22 27-16-12-7-15 9-26-15V35l26-15 15 9Z"/><path d="M80 36 94 50 80 64 66 50Z"/></g></svg><span style="font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1;letter-spacing:-0.05em;color:#d5b878">cardova</span></span></a>
     <nav aria-label="Sections">
       <ul>
         <li><a href="#how">How it works</a></li>
@@ -387,7 +387,7 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Cardova · Accra, Ghana</span>
+    <span style="display:inline-flex;align-items:center;gap:12px"><span class="cv-logo" style="display:inline-flex;align-items:center;gap:4.1px"><svg viewBox="10 4 86 92" width="18.1" height="19.4" aria-hidden="true" style="display:block"><g fill="#d5b878"><path d="M77 22 50 6 12 28v44l38 22 27-16-12-7-15 9-26-15V35l26-15 15 9Z"/><path d="M80 36 94 50 80 64 66 50Z"/></g></svg><span style="font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1;letter-spacing:-0.05em;color:#d5b878">cardova</span></span><span>© 2026 · Accra, Ghana</span></span>
     <span>Connect people. Digitize businesses. Simplify experiences.</span>
   </div>
 </footer>
@@ -458,6 +458,15 @@
   }
   var displayFont = '"Bodoni Moda", Didot, Georgia, serif', bodyFont = 'Manrope, "Segoe UI", sans-serif';
 
+  // Cardova logo: hexagon mark + "cardova" wordmark. x,y = top-left, fs = wordmark size
+  var MARK_A = new Path2D("M77 22 50 6 12 28v44l38 22 27-16-12-7-15 9-26-15V35l26-15 15 9Z"), MARK_B = new Path2D("M80 36 94 50 80 64 66 50Z");
+  function drawLogo(ctx, x, y, fs, ink) {
+    var h = fs * 1.14, k = h / 92;
+    ctx.save(); ctx.translate(x - 10 * k, y - 4 * k); ctx.scale(k, k); ctx.fillStyle = ink; ctx.fill(MARK_A); ctx.fill(MARK_B); ctx.restore();
+    ctx.save(); ctx.fillStyle = ink; ctx.font = fs + 'px Georgia, "Times New Roman", serif'; ctx.textBaseline = "middle";
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = (-0.05 * fs) + "px";
+    ctx.fillText("cardova", x + h * 86 / 92 + fs * 0.24, y + h * 0.47); ctx.restore();
+  }
   // draw(ctx, ink, base): ink = colour for foil, base = background colour
   function drawFront(ctx, ink, base, grain) {
     ctx.save(); clipCard(ctx);
@@ -466,10 +475,8 @@
       for (var i = 0; i < 9000; i++) { ctx.fillStyle = "rgba(0," + (180 + Math.random() * 60 | 0) + ",0,0.5)"; ctx.fillRect(Math.random() * TW, Math.random() * TH, 2, 2); }
     }
     ctx.fillStyle = ink; ctx.strokeStyle = ink;
-    ctx.font = "500 58px " + displayFont; ctx.textBaseline = "alphabetic";
-    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "14px";
-    ctx.fillText("CARDOVA", 70, 120);
-    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
+    ctx.textBaseline = "alphabetic";
+    drawLogo(ctx, 70, 66, 64, ink);
     // contactless mark
     ctx.lineWidth = 7; ctx.lineCap = "round";
     for (var k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(TW - 150, 96, 16 + k * 18, -0.75, 0.75); ctx.stroke(); }
@@ -508,8 +515,8 @@
     ctx.font = "400 72px " + displayFont; ctx.fillText("Tap or scan", 80, TH / 2 - 10);
     ctx.font = "600 26px " + bodyFont; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "5px";
     ctx.fillText("TO CONNECT WITH AMA", 82, TH / 2 + 48);
-    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "12px";
-    ctx.font = "500 30px " + displayFont; ctx.fillText("CARDOVA", 82, TH - 70);
+    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = "0px";
+    drawLogo(ctx, 82, TH - 104, 40, ink);
     ctx.restore();
   }
   function faceMaterial(drawFn) {
