@@ -1,0 +1,8 @@
+{
+  "name": "Cardova",
+  "description": "Cardova Connect: an NFC business card linked to a live digital profile. One tap. Infinite connections. Made in Accra, Ghana.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
